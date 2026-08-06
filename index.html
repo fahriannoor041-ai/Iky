@@ -12,7 +12,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #1f1147 0%, #4a1259 50%, #7b1e3a 100%);
+    background: linear-gradient(135deg, #0f2438 0%, #1a3a5c 40%, #2f5f8a 75%, #6a94b8 100%);
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     padding: 20px;
   }
@@ -76,7 +76,7 @@
   .progress-fill {
     height: 100%;
     width: 30%;
-    background: linear-gradient(90deg, #ff6a9c, #ffb86c);
+    background: linear-gradient(90deg, #3a6ea5, #8fc1e3);
     border-radius: 10px;
     transition: width 0.2s linear;
   }
@@ -116,8 +116,8 @@
     width: 62px;
     height: 62px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #ff6a9c, #ffb86c);
-    box-shadow: 0 8px 20px rgba(255, 106, 156, 0.45);
+    background: linear-gradient(135deg, #3a6ea5, #8fc1e3);
+    box-shadow: 0 8px 20px rgba(58, 110, 165, 0.5);
   }
 
   .btn-play svg { width: 26px; height: 26px; }
@@ -168,7 +168,7 @@
     font-size: 15px;
     letter-spacing: 1px;
     text-transform: uppercase;
-    color: #ffb86c;
+    color: #8fc1e3;
     margin-bottom: 14px;
   }
 
@@ -190,6 +190,140 @@
   }
 
   .note-close:hover { background: rgba(255,255,255,0.1); }
+
+  .gallery-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    transition: background 0.2s ease;
+  }
+
+  .gallery-btn:hover { background: rgba(255,255,255,0.22); }
+
+  /* Halaman galeri foto - gradasi biru denim ke putih */
+  .gallery-page {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(160deg, #1a3a5c 0%, #2f5f8a 25%, #6a94b8 55%, #cfe0ec 80%, #ffffff 100%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px;
+    overflow-y: auto;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .gallery-page.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .gallery-header {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .gallery-header h2 {
+    color: #14304d;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  .gallery-back {
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(20,48,77,0.2);
+    color: #14304d;
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .gallery-back:hover { background: rgba(255,255,255,0.9); }
+
+  .gallery-grid {
+    width: 100%;
+    max-width: 500px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .gallery-grid .photo-item:first-child {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
+
+  .photo-item {
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(20, 48, 77, 0.25);
+    border: 3px solid rgba(255,255,255,0.6);
+  }
+
+  .photo-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+
+  .photo-item:hover img { transform: scale(1.06); }
+
+  /* Emoji biru beterbangan di background */
+  .emoji-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .float-emoji {
+    position: absolute;
+    bottom: -50px;
+    font-size: 22px;
+    opacity: 0;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% {
+      transform: translateY(0) translateX(0) rotate(0deg);
+      opacity: 0;
+    }
+    10% { opacity: 0.85; }
+    90% { opacity: 0.85; }
+    100% {
+      transform: translateY(-110vh) translateX(var(--drift, 40px)) rotate(360deg);
+      opacity: 0;
+    }
+  }
 </style>
 </head>
 <body>
@@ -201,8 +335,8 @@
     <img id="cover" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" alt="Cover Album">
   </div>
 
-  <div class="song-title" id="songTitle">Nama Lagu</div>
-  <div class="song-artist" id="songArtist">Nama Penyanyi</div>
+  <div class="song-title" id="songTitle">🎵 Nama Lagu</div>
+  <div class="song-artist" id="songArtist">💙 Nama Penyanyi</div>
 
   <div class="progress-bar" id="progressBar">
     <div class="progress-fill" id="progressFill"></div>
@@ -228,19 +362,43 @@
 
   <button class="message-btn" id="messageBtn">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6zm8 5H6v-2h8zm4-6H6V6h12z"/></svg>
-    Lihat Pesan
+    💌 Lihat Pesan
+  </button>
+
+  <button class="gallery-btn" id="galleryBtn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+    📘 Lihat Foto
   </button>
 
   <!-- Overlay catatan/ucapan -->
   <div class="note-overlay" id="noteOverlay">
-    <h3>Pesan Untukmu</h3>
+    <h3>💙 Pesan Untukmu</h3>
     <div class="note-text" id="noteText">
-      Tulis ucapan atau catatanmu di sini. Ganti teks ini lewat kode HTML pada bagian id="noteText" 🎵
+      Tulis ucapan atau catatanmu di sini. Ganti teks ini lewat kode HTML pada bagian id="noteText" 🎧💙
     </div>
     <button class="note-close" id="closeNote">Tutup</button>
   </div>
 
 </div>
+
+<!-- Halaman Galeri Foto -->
+<div class="gallery-page" id="galleryPage">
+  <div class="gallery-header">
+    <h2>📘 Galeri Foto</h2>
+    <button class="gallery-back" id="galleryBack">← Kembali</button>
+  </div>
+  <div class="gallery-grid">
+    <!-- GANTI src DI SETIAP FOTO DI BAWAH DENGAN FOTO KAMU -->
+    <div class="photo-item"><img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" alt="Foto 1"></div>
+    <div class="photo-item"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=400&q=80" alt="Foto 2"></div>
+    <div class="photo-item"><img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&q=80" alt="Foto 3"></div>
+    <div class="photo-item"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&q=80" alt="Foto 4"></div>
+    <div class="photo-item"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80" alt="Foto 5"></div>
+  </div>
+</div>
+
+<!-- Container emoji biru beterbangan -->
+<div class="emoji-bg" id="emojiBg"></div>
 
 <script>
   const playBtn = document.getElementById('playBtn');
@@ -273,6 +431,43 @@
 
   messageBtn.addEventListener('click', () => noteOverlay.classList.add('show'));
   closeNote.addEventListener('click', () => noteOverlay.classList.remove('show'));
+
+  // Halaman galeri foto
+  const galleryBtn = document.getElementById('galleryBtn');
+  const galleryPage = document.getElementById('galleryPage');
+  const galleryBack = document.getElementById('galleryBack');
+
+  galleryBtn.addEventListener('click', () => galleryPage.classList.add('show'));
+  galleryBack.addEventListener('click', () => galleryPage.classList.remove('show'));
+
+  // Emoji biru beterbangan di background (muncul di halaman manapun)
+  const emojiList = ['💙', '🩵', '🔵', '❄️', '💎', '🌊', '✨'];
+  const emojiBg = document.getElementById('emojiBg');
+
+  function spawnEmoji() {
+    const span = document.createElement('span');
+    span.className = 'float-emoji';
+    span.textContent = emojiList[Math.floor(Math.random() * emojiList.length)];
+
+    const startX = Math.random() * 100;
+    const drift = (Math.random() * 160 - 80) + 'px';
+    const duration = 8 + Math.random() * 8;
+    const size = 16 + Math.random() * 18;
+
+    span.style.left = startX + 'vw';
+    span.style.setProperty('--drift', drift);
+    span.style.animationDuration = duration + 's';
+    span.style.fontSize = size + 'px';
+
+    emojiBg.appendChild(span);
+
+    setTimeout(() => span.remove(), duration * 1000);
+  }
+
+  setInterval(spawnEmoji, 600);
+  for (let i = 0; i < 10; i++) {
+    setTimeout(spawnEmoji, i * 300);
+  }
 </script>
 
 </body>
