@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Player</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1f1147 0%, #4a1259 50%, #7b1e3a 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px;
+  }
+
+  .player {
+    width: 340px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    color: #fff;
+    text-align: center;
+    position: relative;
+  }
+
+  .cover-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    margin-bottom: 22px;
+  }
+
+  .cover-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 6s ease;
+  }
+
+  .player.playing .cover-wrap img {
+    transform: scale(1.08);
+  }
+
+  .song-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .song-artist {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 22px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 5px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 30%;
+    background: linear-gradient(90deg, #ff6a9c, #ffb86c);
+    border-radius: 10px;
+    transition: width 0.2s linear;
+  }
+
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 22px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-bottom: 24px;
+  }
+
+  .controls button {
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .controls button:hover { transform: scale(1.1); opacity: 0.85; }
+
+  .btn-secondary svg { width: 22px; height: 22px; }
+
+  .btn-play {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff6a9c, #ffb86c);
+    box-shadow: 0 8px 20px rgba(255, 106, 156, 0.45);
+  }
+
+  .btn-play svg { width: 26px; height: 26px; }
+
+  .message-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s ease;
+  }
+
+  .message-btn:hover { background: rgba(255,255,255,0.22); }
+
+  /* Note / pesan overlay */
+  .note-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 6, 35, 0.92);
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.95);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .note-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  .note-overlay h3 {
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffb86c;
+    margin-bottom: 14px;
+  }
+
+  .note-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 22px;
+  }
+
+  .note-close {
+    padding: 10px 26px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .note-close:hover { background: rgba(255,255,255,0.1); }
+</style>
+</head>
+<body>
+
+<div class="player" id="player">
+
+  <div class="cover-wrap">
+    <!-- GANTI URL GAMBAR DI BAWAH INI DENGAN FOTO KAMU -->
+    <img id="cover" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" alt="Cover Album">
+  </div>
+
+  <div class="song-title" id="songTitle">Nama Lagu</div>
+  <div class="song-artist" id="songArtist">Nama Penyanyi</div>
+
+  <div class="progress-bar" id="progressBar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="time-row">
+    <span id="currentTime">1:12</span>
+    <span id="totalTime">3:45</span>
+  </div>
+
+  <div class="controls">
+    <button class="btn-secondary" title="Sebelumnya">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+    </button>
+
+    <button class="btn-play" id="playBtn" title="Play/Pause">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+
+    <button class="btn-secondary" title="Berikutnya">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zm-11 12l8.5-6L5 6z"/></svg>
+    </button>
+  </div>
+
+  <button class="message-btn" id="messageBtn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6zm8 5H6v-2h8zm4-6H6V6h12z"/></svg>
+    Lihat Pesan
+  </button>
+
+  <!-- Overlay catatan/ucapan -->
+  <div class="note-overlay" id="noteOverlay">
+    <h3>Pesan Untukmu</h3>
+    <div class="note-text" id="noteText">
+      Tulis ucapan atau catatanmu di sini. Ganti teks ini lewat kode HTML pada bagian id="noteText" 🎵
+    </div>
+    <button class="note-close" id="closeNote">Tutup</button>
+  </div>
+
+</div>
+
+<script>
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const player = document.getElementById('player');
+  let isPlaying = false;
+
+  const playPath = "M8 5v14l11-7z";
+  const pausePath = "M6 5h4v14H6zm8 0h4v14h-4z";
+
+  playBtn.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    playIcon.querySelector('path').setAttribute('d', isPlaying ? pausePath : playPath);
+    player.classList.toggle('playing', isPlaying);
+  });
+
+  // Progress bar bisa diklik untuk pindah posisi (visual saja)
+  const progressBar = document.getElementById('progressBar');
+  const progressFill = document.getElementById('progressFill');
+  progressBar.addEventListener('click', (e) => {
+    const rect = progressBar.getBoundingClientRect();
+    const percent = ((e.clientX - rect.left) / rect.width) * 100;
+    progressFill.style.width = percent + '%';
+  });
+
+  // Tombol pesan
+  const messageBtn = document.getElementById('messageBtn');
+  const noteOverlay = document.getElementById('noteOverlay');
+  const closeNote = document.getElementById('closeNote');
+
+  messageBtn.addEventListener('click', () => noteOverlay.classList.add('show'));
+  closeNote.addEventListener('click', () => noteOverlay.classList.remove('show'));
+</script>
+
+</body>
+</html>
